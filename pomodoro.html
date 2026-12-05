@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Organizer • Pomodoro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="pomodoro">
+  <div class="paper">
+    <header class="site-header">
+      <a class="brand" href="todo.html"><span class="brand-bow">✿</span><span>study nook</span></a>
+      <nav class="nav">
+        <a href="todo.html" data-nav="todo">to-do</a>
+        <a href="pomodoro.html" data-nav="pomodoro">pomodoro</a>
+        <a href="calendar.html" data-nav="calendar">calendar</a>
+        <a href="theme.html" data-nav="theme">theme</a>
+      </nav>
+    </header>
+
+    <main class="page-wrap narrow-page">
+      <section class="page-title centered">
+        <p class="eyebrow">focus mode ♡</p>
+        <h1>Pomodoro</h1>
+        <p class="subtitle">Choose a task, set your time, and let the little timer keep you company.</p>
+      </section>
+
+      <section class="pomodoro-layout">
+        <div class="panel timer-card">
+          <div class="timer-top">
+            <span class="timer-label" id="timerStatus">ready when you are</span>
+            <span class="tomato">🍅</span>
+          </div>
+
+          <div class="timer-display" id="timerDisplay">25:00</div>
+          <div class="progress-track"><div id="timerProgress" class="progress-fill"></div></div>
+
+          <div class="timer-controls">
+            <button class="primary-button big-button" id="timerStart">Start</button>
+            <button class="ghost-button big-button" id="timerCancel">Cancel</button>
+          </div>
+
+          <div class="timer-settings">
+            <label for="pomTask">Task</label>
+            <input id="pomTask" class="text-input" type="text" placeholder="What are you focusing on?">
+            <div class="two-col">
+              <div>
+                <label for="pomMinutes">Minutes</label>
+                <input id="pomMinutes" class="text-input" type="number" min="1" max="180" value="25">
+              </div>
+              <div>
+                <label for="pomSeconds">Seconds</label>
+                <input id="pomSeconds" class="text-input" type="number" min="0" max="59" value="0">
+              </div>
+            </div>
+            <button class="soft-button full-width" id="setTimerBtn">Set timer</button>
+          </div>
+        </div>
+
+        <aside class="panel pom-note">
+          <div class="sticker large-sticker">✎</div>
+          <h2>how it works</h2>
+          <ol>
+            <li>Write the task you want to focus on.</li>
+            <li>Set your study time.</li>
+            <li>Press <b>Start</b>.</li>
+            <li>Press the same button to pause or continue.</li>
+            <li>Press <b>Cancel</b> to reset everything.</li>
+          </ol>
+          <p class="small-note">When the timer reaches zero, you'll get a little completion message.</p>
+        </aside>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Organizer • Calendar</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="calendar">
+  <div class="paper">
+    <header class="site-header">
+      <a class="brand" href="todo.html"><span class="brand-bow">✿</span><span>study nook</span></a>
+      <nav class="nav">
+        <a href="todo.html" data-nav="todo">to-do</a>
+        <a href="pomodoro.html" data-nav="pomodoro">pomodoro</a>
+        <a href="calendar.html" data-nav="calendar">calendar</a>
+        <a href="theme.html" data-nav="theme">theme</a>
+      </nav>
+    </header>
+
+    <main class="page-wrap">
+      <section class="page-title">
+        <div>
+          <p class="eyebrow">your days, at a glance ♡</p>
+          <h1>Calendar</h1>
+          <p class="subtitle">Your to-do tasks automatically appear here, grouped by day.</p>
+        </div>
+        <a class="soft-button button-link" href="todo.html">＋ Add a task</a>
+      </section>
+
+      <section class="calendar-toolbar panel">
+        <button class="icon-button" id="prevMonth" aria-label="Previous month">‹</button>
+        <div class="month-heading">
+          <h2 id="monthTitle">Month</h2>
+          <button class="today-button" id="todayBtn">Today</button>
+        </div>
+        <button class="icon-button" id="nextMonth" aria-label="Next month">›</button>
+      </section>
+
+      <section class="calendar-weekdays">
+        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+      </section>
+      <section id="calendarGrid" class="calendar-grid"></section>
+
+      <section class="calendar-list-section">
+        <div class="section-heading">
+          <div>
+            <h2>Day cards</h2>
+            <p>Each card collects the tasks you made for that day.</p>
+          </div>
+        </div>
+        <div id="dayCards" class="day-cards"></div>
+        <div id="emptyCalendar" class="empty-state">
+          <div class="empty-doodle">☼</div>
+          <h3>Your calendar is empty</h3>
+          <p>Add a task from the to-do page and it will appear here automatically.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Organizer • Theme</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="theme">
+  <div class="paper">
+    <header class="site-header">
+      <a class="brand" href="todo.html"><span class="brand-bow">✿</span><span>study nook</span></a>
+      <nav class="nav">
+        <a href="todo.html" data-nav="todo">to-do</a>
+        <a href="pomodoro.html" data-nav="pomodoro">pomodoro</a>
+        <a href="calendar.html" data-nav="calendar">calendar</a>
+        <a href="theme.html" data-nav="theme">theme</a>
+      </nav>
+    </header>
+
+    <main class="page-wrap theme-page">
+      <section class="theme-picker panel">
+        <p class="eyebrow">make it feel like yours ♡</p>
+        <h1>Select your Theme!</h1>
+        <p class="subtitle">Pick a pastel color and every part of your study nook will follow it.</p>
+
+        <div id="themeOptions" class="theme-options"></div>
+        <p id="selectedThemeText" class="selected-theme-text"></p>
+
+        <div class="theme-preview">
+          <div class="preview-header">
+            <span class="preview-dot"></span>
+            <span class="preview-line"></span>
+            <span class="preview-dot small"></span>
+          </div>
+          <div class="preview-body">
+            <div class="preview-card">
+              <span class="preview-check">✓</span>
+              <div>
+                <strong>Study a little</strong>
+                <small>everything in one place</small>
+              </div>
+            </div>
+            <div class="preview-highlight">pastel highlight</div>
+            <button class="preview-button">cute little button</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
