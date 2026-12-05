@@ -1,7 +1,7 @@
 # My Study Nook — pastel study organizer
 
 Files:
-- todo.html — task manager + Word-like formatting toolbar
+- index.html — task manager + Word-like formatting toolbar
 - pomodoro.html — working Pomodoro timer
 - calendar.html — calendar + square day cards
 - theme.html — 10 pastel themes
@@ -10,7 +10,7 @@ Files:
 
 How to run:
 1. Keep all six files in the same folder.
-2. Open `todo.html` in a browser.
+2. Open `index.html` in a browser.
 3. Create tasks. They are saved in browser localStorage.
 4. Use the top navigation to switch pages.
 5. Pick a theme from the Theme page; the selected palette is reused across the whole site.
