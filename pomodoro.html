@@ -3,36 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Study Organizer • Pomodoro</title>
+  <title>Study Nook • Pomodoro</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="pomodoro">
   <div class="paper">
     <header class="site-header">
-      <a class="brand" href="index.html"><span class="brand-bow">✿</span><span>study nook</span></a>
-      <nav class="nav">
-        <a href="index.html" data-nav="todo">to-do</a>
-        <a href="pomodoro.html" data-nav="pomodoro">pomodoro</a>
-        <a href="calendar.html" data-nav="calendar">calendar</a>
-        <a href="theme.html" data-nav="theme">theme</a>
+      <a class="brand" href="index.html"><span>study nook</span><b aria-hidden="true">sn</b></a>
+      <button id="railToggle" aria-controls="navigation" aria-label="Collapse sidebar" aria-expanded="true">‹</button>
+      <nav class="nav" id="navigation">
+        <a href="index.html" data-nav="home"><span>Home</span></a>
+        <a href="planner.html" data-nav="todo"><span>Planner</span></a>
+        <a href="pomodoro.html" data-nav="pomodoro"><span>Pomodoro</span></a>
+        <a href="calendar.html" data-nav="calendar"><span>Calendar</span></a>
+        <a href="theme.html" data-nav="theme"><span>Appearance</span></a>
       </nav>
     </header>
 
     <main class="page-wrap narrow-page">
       <section class="page-title centered">
-        <p class="eyebrow">focus mode ♡</p>
+
         <h1>Pomodoro</h1>
-        <p class="subtitle">Choose a task, set your time, and let the little timer keep you company.</p>
+        <p class="subtitle">Set a timer for your next focus session.</p>
       </section>
 
       <section class="pomodoro-layout">
         <div class="panel timer-card">
           <div class="timer-top">
             <span class="timer-label" id="timerStatus">ready when you are</span>
-            <span class="tomato">🍅</span>
+
           </div>
 
-          <div class="timer-display" id="timerDisplay">25:00</div>
+          <div class="timer-display" id="timerDisplay" role="timer" aria-label="Time remaining">25:00</div>
           <div class="progress-track"><div id="timerProgress" class="progress-fill"></div></div>
 
           <div class="timer-controls">
@@ -57,17 +59,32 @@
           </div>
         </div>
 
-        <aside class="panel pom-note">
-          <div class="sticker large-sticker">✎</div>
-          <h2>how it works</h2>
+        <aside class="panel pom-note" aria-labelledby="guideTitle">
+          <svg class="guide-art" viewBox="0 0 250 136" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="127" cy="119" rx="99" ry="8" fill="var(--theme)" stroke="none"/>
+            <path fill="var(--paper)" d="M62 98H201v20H62a10 10 0 0 1 0-20Z"/>
+            <path d="M199 103H96m103 8h-32"/>
+            <path fill="var(--theme-dark)" d="M42 79h129a9.5 9.5 0 0 1 0 19H42Z"/>
+            <path d="M52 80v17m6-17v17m101-17v17"/>
+            <path fill="var(--yellow)" d="M75 103h15v26l-8-6-7 6Z"/>
+            <g transform="rotate(12 128 46)">
+              <path fill="currentColor" d="M124 18V6h8v12M118 3h20v6h-20Z"/>
+              <circle cx="128" cy="47" r="34" fill="var(--paper)"/>
+              <path fill="var(--theme)" stroke="none" d="M128 47V20a27 27 0 0 1 23.4 40.5Z"/>
+              <path d="M128 21v4m0 44v4m-26-26h4m44 0h4M117 38l11 9 13-12"/>
+              <circle cx="128" cy="47" r="2" fill="currentColor"/>
+            </g>
+            <path fill="var(--yellow)" d="M61 20q1 15 14 16-13 1-14 16-1-15-14-16 13-1 14-16ZM199 48q1 11 11 12-10 1-11 12-1-11-11-12 10-1 11-12Z"/>
+            <path d="M176 18l6-8m1 18 11-4M37 60h8m-4-4v8"/>
+          </svg>
+          <h2 id="guideTitle">How it works</h2>
           <ol>
-            <li>Write the task you want to focus on.</li>
-            <li>Set your study time.</li>
-            <li>Press <b>Start</b>.</li>
-            <li>Press the same button to pause or continue.</li>
-            <li>Press <b>Cancel</b> to reset everything.</li>
+            <li><strong>Choose a task</strong>Write down one thing to focus on.</li>
+            <li><strong>Set your time</strong>Choose a duration and press <b>Set timer</b>.</li>
+            <li><strong>Start focusing</strong>Press <b>Start</b> to hide distractions. Pause and continue anytime.</li>
+            <li><strong>Finish or reset</strong>A message appears at zero. <b>Cancel</b> clears the task and resets the timer.</li>
           </ol>
-          <p class="small-note">When the timer reaches zero, you'll get a little completion message.</p>
+          <p class="small-note"><b>Study tip</b> Take a 5-minute break after 25 minutes of focus.</p>
         </aside>
       </section>
     </main>

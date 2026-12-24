@@ -3,26 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Study Organizer • Theme</title>
+  <title>Study Nook • Theme</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="theme">
   <div class="paper">
     <header class="site-header">
-      <a class="brand" href="index.html"><span class="brand-bow">✿</span><span>study nook</span></a>
-      <nav class="nav">
-        <a href="index.html" data-nav="todo">to-do</a>
-        <a href="pomodoro.html" data-nav="pomodoro">pomodoro</a>
-        <a href="calendar.html" data-nav="calendar">calendar</a>
-        <a href="theme.html" data-nav="theme">theme</a>
+      <a class="brand" href="index.html"><span>study nook</span><b aria-hidden="true">sn</b></a>
+      <button id="railToggle" aria-controls="navigation" aria-label="Collapse sidebar" aria-expanded="true">‹</button>
+      <nav class="nav" id="navigation">
+        <a href="index.html" data-nav="home"><span>Home</span></a>
+        <a href="planner.html" data-nav="todo"><span>Planner</span></a>
+        <a href="pomodoro.html" data-nav="pomodoro"><span>Pomodoro</span></a>
+        <a href="calendar.html" data-nav="calendar"><span>Calendar</span></a>
+        <a href="theme.html" data-nav="theme"><span>Appearance</span></a>
       </nav>
     </header>
 
     <main class="page-wrap theme-page">
       <section class="theme-picker panel">
-        <p class="eyebrow">make it feel like yours ♡</p>
-        <h1>Select your Theme!</h1>
-        <p class="subtitle">Pick a pastel color and every part of your study nook will follow it.</p>
+
+        <h1>Appearance</h1>
+        <p class="subtitle">Choose an accent color for your workspace.</p>
 
         <div id="themeOptions" class="theme-options"></div>
         <p id="selectedThemeText" class="selected-theme-text"></p>
@@ -42,7 +44,7 @@
               </div>
             </div>
             <div class="preview-highlight">pastel highlight</div>
-            <button class="preview-button">cute little button</button>
+            <span class="preview-button">Save task</span>
           </div>
         </div>
       </section>

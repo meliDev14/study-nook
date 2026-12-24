@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Nook • Planner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="todo">
+  <div class="paper">
+    <header class="site-header">
+      <a class="brand" href="index.html"><span>study nook</span><b aria-hidden="true">sn</b></a>
+      <button id="railToggle" aria-controls="navigation" aria-label="Collapse sidebar" aria-expanded="true">‹</button>
+      <nav class="nav" id="navigation">
+        <a href="index.html" data-nav="home"><span>Home</span></a>
+        <a href="planner.html" data-nav="todo"><span>Planner</span></a>
+        <a href="pomodoro.html" data-nav="pomodoro"><span>Pomodoro</span></a>
+        <a href="calendar.html" data-nav="calendar"><span>Calendar</span></a>
+        <a href="theme.html" data-nav="theme"><span>Appearance</span></a>
+      </nav>
+    </header>
+
+    <main class="page-wrap">
+      <div class="topbar">
+        <label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Search all tasks" aria-label="Search all tasks"></label>
+        <a href="calendar.html" data-icon="calendar" aria-label="Calendar"></a>
+        <a href="theme.html" data-icon="theme" aria-label="Appearance"></a>
+      </div>
+      <section class="page-title">
+        <h1>Study planner</h1>
+        <button class="soft-button" id="newTaskBtn">＋ New task</button>
+      </section>
+      <div class="controls">
+        <div id="dates">
+          <button id="back" aria-label="Previous week">‹</button>
+          <strong id="range" aria-live="polite"></strong>
+          <button id="forward" aria-label="Next week">›</button>
+          <button id="today">Today</button>
+        </div>
+        <div class="switch"><button id="weekView">Week</button><button id="listView">All tasks</button></div>
+      </div>
+      <section id="planner">
+        <div id="week"></div>
+        <div class="summary">
+          <section><span data-icon="todo"></span><h2>Weekly progress</h2><p id="progressText"></p><progress id="progress"></progress></section>
+          <a href="pomodoro.html"><span data-icon="pomodoro"></span><h2>Focus session</h2><p>Start a Pomodoro timer</p><span class="arrow">↗</span></a>
+        </div>
+      </section>
+      <dialog aria-labelledby="editorHeading">
+          <div class="panel-heading">
+            <h2 id="editorHeading">Create a task</h2>
+            <button id="close" aria-label="Close">×</button>
+          </div>
+          <form id="taskForm">
+            <input type="hidden" id="taskId">
+
+            <label for="taskTitle">Task title</label>
+            <input id="taskTitle" class="text-input" type="text" placeholder="e.g. Finish database assignment" required>
+
+            <div class="two-col">
+              <div>
+                <label for="taskDate">Date</label>
+                <input id="taskDate" class="text-input" type="date" required>
+              </div>
+              <div>
+                <label for="taskTime">Time</label>
+                <input id="taskTime" class="text-input" type="time">
+              </div>
+            </div>
+
+            <label>Task details</label>
+            <div class="editor-shell">
+              <div class="toolbar" aria-label="Text formatting tools">
+                <select id="fontSize" title="Font size">
+                  <option value="3">Normal</option>
+                  <option value="2">Small</option>
+                  <option value="4">Large</option>
+                  <option value="5">Extra large</option>
+                </select>
+                <button type="button" data-command="bold" title="Bold"><b>B</b></button>
+                <button type="button" data-command="italic" title="Italic"><i>I</i></button>
+                <button type="button" data-command="underline" title="Underline"><u>U</u></button>
+                <button type="button" data-command="strikeThrough" title="Strikethrough"><s>S</s></button>
+                <span class="toolbar-divider"></span>
+                <button type="button" data-command="justifyLeft" title="Align left">≡</button>
+                <button type="button" data-command="justifyCenter" title="Center">☰</button>
+                <button type="button" data-command="insertUnorderedList" title="Bulleted list">•</button>
+                <button type="button" data-command="insertOrderedList" title="Numbered list">1.</button>
+                <span class="toolbar-divider"></span>
+                <div class="highlight-wrap">
+                  <button type="button" id="highlightButton" title="Highlight">▰</button>
+                  <div id="highlightPalette" class="mini-palette"></div>
+                </div>
+                <button type="button" data-command="removeFormat" title="Clear formatting">Tx</button>
+              </div>
+              <div id="taskDetails" class="rich-editor" contenteditable="true" data-placeholder="Write what you need to remember..."></div>
+            </div>
+
+            <div class="form-actions">
+              <button class="primary-button" type="submit" id="saveTaskBtn">Save task</button>
+              <button class="ghost-button hidden" type="button" id="cancelEditBtn">Cancel edit</button>
+            </div>
+          </form>
+      </dialog>
+      <section class="task-section" hidden>
+        <div class="section-heading">
+          <div>
+            <h2>My tasks</h2>
+            <p id="taskCount">0 tasks</p>
+          </div>
+          <button class="ghost-button" id="clearCompletedBtn">Clear completed</button>
+        </div>
+        <div id="taskGroups" class="task-groups"></div>
+        <div id="emptyTasks" class="empty-state">
+
+          <h3>No tasks yet</h3>
+          <p>Choose New task to plan a study session.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -3,29 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Study Organizer • Calendar</title>
+  <title>Study Nook • Calendar</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="calendar">
   <div class="paper">
     <header class="site-header">
-      <a class="brand" href="index.html"><span class="brand-bow">✿</span><span>study nook</span></a>
-      <nav class="nav">
-        <a href="index.html" data-nav="todo">to-do</a>
-        <a href="pomodoro.html" data-nav="pomodoro">pomodoro</a>
-        <a href="calendar.html" data-nav="calendar">calendar</a>
-        <a href="theme.html" data-nav="theme">theme</a>
+      <a class="brand" href="index.html"><span>study nook</span><b aria-hidden="true">sn</b></a>
+      <button id="railToggle" aria-controls="navigation" aria-label="Collapse sidebar" aria-expanded="true">‹</button>
+      <nav class="nav" id="navigation">
+        <a href="index.html" data-nav="home"><span>Home</span></a>
+        <a href="planner.html" data-nav="todo"><span>Planner</span></a>
+        <a href="pomodoro.html" data-nav="pomodoro"><span>Pomodoro</span></a>
+        <a href="calendar.html" data-nav="calendar"><span>Calendar</span></a>
+        <a href="theme.html" data-nav="theme"><span>Appearance</span></a>
       </nav>
     </header>
 
     <main class="page-wrap">
       <section class="page-title">
         <div>
-          <p class="eyebrow">your days, at a glance ♡</p>
+
           <h1>Calendar</h1>
           <p class="subtitle">Your to-do tasks automatically appear here, grouped by day.</p>
         </div>
-        <a class="soft-button button-link" href="index.html">＋ Add a task</a>
+        <a class="soft-button button-link" href="planner.html?new">＋ Add a task</a>
       </section>
 
       <section class="calendar-toolbar panel">
@@ -45,13 +47,13 @@
       <section class="calendar-list-section">
         <div class="section-heading">
           <div>
-            <h2>Day cards</h2>
+            <h2>Monthly agenda</h2>
             <p>Each card collects the tasks you made for that day.</p>
           </div>
         </div>
         <div id="dayCards" class="day-cards"></div>
         <div id="emptyCalendar" class="empty-state">
-          <div class="empty-doodle">☼</div>
+
           <h3>Your calendar is empty</h3>
           <p>Add a task from the to-do page and it will appear here automatically.</p>
         </div>

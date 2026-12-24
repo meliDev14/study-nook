@@ -1,6 +1,6 @@
 /* -----------------------------------------------------------
    MY STUDY NOOK
-   Shared JavaScript for all four pages.
+   Shared JavaScript for all pages.
    Tasks and theme are stored in localStorage.
 ------------------------------------------------------------ */
 
@@ -130,6 +130,15 @@ function escapeHtml(value = "") {
    TO-DO PAGE
 ------------------------------ */
 
+function animateChange(element, direction = 0) {
+  if (!element?.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const offset = direction ? "translateX(" + direction * 16 + "px)" : "translateY(7px)";
+  element.animate([
+    { opacity: 0.45, transform: offset },
+    { opacity: 1, transform: "none" }
+  ], { duration: 260, easing: "cubic-bezier(.2,.75,.25,1)" });
+}
+
 function initTodo() {
   const form = document.getElementById("taskForm");
   if (!form) return;
@@ -143,7 +152,83 @@ function initTodo() {
   const saveBtn = document.getElementById("saveTaskBtn");
   const cancelBtn = document.getElementById("cancelEditBtn");
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = dateKey(new Date());
+  const dialog = document.querySelector("dialog");
+  const byId = id => document.getElementById(id);
+  const search = byId("search");
+  let start = monday(today);
+  let weekly = !new URLSearchParams(location.search).has("list");
+
+  function createTask(day) {
+    resetEditor();
+    date.value = day;
+    dialog.showModal();
+    title.focus();
+  }
+
+  byId("close").onclick = resetEditor;
+  function changeWeek(direction) {
+    start = direction ? shift(start, direction * 7) : monday(dateKey(new Date()));
+    renderTasks();
+    if (!direction) revealToday();
+    animateChange(byId("week"), direction);
+  }
+
+  function switchView(showWeek) {
+    weekly = showWeek;
+    if (weekly) search.value = "";
+    renderTasks();
+    animateChange(weekly ? byId("planner") : document.querySelector(".task-section"));
+  }
+
+  byId("back").onclick = () => changeWeek(-1);
+  byId("forward").onclick = () => changeWeek(1);
+  byId("today").onclick = () => changeWeek(0);
+  byId("weekView").onclick = () => switchView(true);
+  byId("listView").onclick = () => switchView(false);
+  search.oninput = renderTasks;
+
+  function displayPlanner(tasks) {
+    const query = search.value.trim().toLowerCase();
+    const showWeek = weekly && !query;
+    byId("planner").hidden = !showWeek;
+    byId("dates").hidden = !showWeek;
+    document.querySelector(".task-section").hidden = showWeek;
+    byId("weekView").setAttribute("aria-pressed", showWeek);
+    byId("listView").setAttribute("aria-pressed", !showWeek);
+    byId("clearCompletedBtn").hidden = !!query || !tasks.some(t => t.completed);
+    if (!showWeek) {
+      byId("emptyTasks").querySelector("h3").textContent = query ? "No matching tasks" : "No tasks yet";
+      byId("emptyTasks").querySelector("p").hidden = !!query;
+      return tasks.filter(t => t.title.toLowerCase().includes(query));
+    }
+
+    const end = shift(start, 6);
+    const weekTasks = tasks.filter(t => t.date >= start && t.date <= end);
+    const done = weekTasks.filter(t => t.completed).length;
+    byId("progressText").textContent = done + " of " + weekTasks.length + " tasks completed";
+    byId("progress").max = weekTasks.length || 1;
+    byId("progress").value = done;
+    const range = new Intl.DateTimeFormat("en", {month:"short", day:"numeric", year:"numeric"});
+    byId("range").textContent = range.formatRange(localDay(start), localDay(end));
+    byId("week").replaceChildren();
+    for (let i = 0; i < 7; i++) {
+      const key = shift(start, i);
+      const day = localDay(key);
+      const column = document.createElement("section");
+      column.className = "column" + (key === today ? " current" : "");
+      column.innerHTML = '<h3>' + day.toLocaleDateString("en", {weekday:"short"}) +
+        '<strong>' + day.getDate() + '</strong></h3><div class="slots"></div>';
+      column.dataset.day = key;
+      const add = document.createElement("button");
+      add.textContent = "+";
+      add.setAttribute("aria-label", "Add task for " + formatDate(key));
+      add.onclick = () => createTask(key);
+      column.lastChild.append(add);
+      byId("week").append(column);
+    }
+    return weekTasks;
+  }
   date.value = today;
 
   document.querySelectorAll(".toolbar [data-command]").forEach(btn => {
@@ -186,7 +271,7 @@ function initTodo() {
     palette.appendChild(dot);
   });
 
-  document.getElementById("newTaskBtn").addEventListener("click", () => resetEditor());
+  document.getElementById("newTaskBtn").addEventListener("click", () => createTask(start <= today && today <= shift(start, 6) ? today : start));
 
   cancelBtn.addEventListener("click", resetEditor);
 
@@ -217,8 +302,10 @@ function initTodo() {
     }
 
     saveTasks(tasks);
+    start = monday(data.date);
+    search.value = "";
     resetEditor();
-    renderTasks();
+    renderTasks(data.id);
   });
 
   document.getElementById("clearCompletedBtn").addEventListener("click", () => {
@@ -228,12 +315,20 @@ function initTodo() {
   });
 
   renderTasks();
+  revealToday();
   loadTaskFromUrl();
 
+  function revealToday() {
+    const week = byId("week");
+    const current = week.querySelector(".current");
+    if (current) week.scrollLeft += current.getBoundingClientRect().left - week.getBoundingClientRect().left;
+  }
+
   function resetEditor() {
+    dialog.close();
     form.reset();
     taskId.value = "";
-    date.value = new Date().toISOString().slice(0, 10);
+    date.value = dateKey(new Date());
     details.innerHTML = "";
     heading.textContent = "Create a task";
     saveBtn.textContent = "Save task";
@@ -252,7 +347,7 @@ function initTodo() {
     heading.textContent = "Edit task";
     saveBtn.textContent = "Update task";
     cancelBtn.classList.remove("hidden");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    dialog.showModal(); title.focus();
   }
 
   function loadTaskFromUrl() {
@@ -261,10 +356,10 @@ function initTodo() {
     const day = params.get("date");
 
     if (id) editTask(id);
-    else if (day) date.value = day;
+    else if (day || params.has("new")) createTask(day || today);
   }
 
-  function renderTasks() {
+  function renderTasks(changedId, completed = false) {
     const container = document.getElementById("taskGroups");
     const empty = document.getElementById("emptyTasks");
     const count = document.getElementById("taskCount");
@@ -276,6 +371,7 @@ function initTodo() {
       return aa.localeCompare(bb);
     });
 
+    tasks = displayPlanner(tasks);
     count.textContent = `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"}`;
     container.innerHTML = "";
     empty.style.display = tasks.length ? "none" : "block";
@@ -295,13 +391,13 @@ function initTodo() {
         const row = document.createElement("div");
         row.className = "task-row";
         row.innerHTML = `
-          <button class="check ${task.completed ? "done" : ""}" data-action="complete" data-id="${task.id}">
+          <button aria-label="Toggle completion" aria-pressed="${task.completed}" class="check ${task.completed ? "done" : ""}" data-action="complete" data-id="${task.id}">
             ${task.completed ? "✓" : ""}
           </button>
           <div class="task-main">
             <h3 class="${task.completed ? "done-text" : ""}">${escapeHtml(task.title)}</h3>
-            <div class="task-time">♡ ${escapeHtml(formatTime(task.time))}</div>
-            <div class="task-content ${task.completed ? "done-text" : ""}">${task.details || "<span>No extra details.</span>"}</div>
+            <div class="task-time">${escapeHtml(formatTime(task.time))}</div>
+            <div class="task-content ${task.completed ? "done-text" : ""}">${task.details || ""}</div>
           </div>
           <div class="task-actions">
             <button class="tiny-action" title="Edit" data-action="edit" data-id="${task.id}">✎</button>
@@ -309,12 +405,29 @@ function initTodo() {
           </div>
         `;
         group.appendChild(row);
+        if (task.id === changedId) {
+          requestAnimationFrame(() => {
+            if (!row.isConnected) return;
+            if (completed) {
+              row.querySelector(".check").focus({ preventScroll: true });
+              animateChange(row.querySelector(".check"));
+            } else {
+              row.scrollIntoView({ block: "nearest", inline: "nearest" });
+              animateChange(row);
+            }
+          });
+        }
       });
 
-      container.appendChild(group);
+      if (!byId("planner").hidden) {
+        const column = [...byId("week").children].find(el => el.dataset.day === day);
+        column.lastChild.prepend(group);
+      } else {
+        container.appendChild(group);
+      }
     });
 
-    container.querySelectorAll("[data-action]").forEach(btn => {
+    (byId("planner").hidden ? container : byId("week")).querySelectorAll("[data-action]").forEach(btn => {
       btn.addEventListener("click", () => {
         const id = btn.dataset.id;
         const action = btn.dataset.action;
@@ -323,7 +436,7 @@ function initTodo() {
         if (action === "complete") {
           tasks = tasks.map(t => t.id === id ? {...t, completed: !t.completed} : t);
           saveTasks(tasks);
-          renderTasks();
+          renderTasks(id, true);
         }
 
         if (action === "delete") {
@@ -378,12 +491,13 @@ function initPomodoro() {
       clearInterval(timerId);
       timerId = null;
       running = false;
-      startBtn.textContent = "Resume";
+      startBtn.textContent = "Continue";
       status.textContent = "paused ♡";
       return;
     }
 
     running = true;
+    document.body.classList.add("focus-mode");
     startBtn.textContent = "Pause";
     status.textContent = taskInput.value.trim() ? `focusing on: ${taskInput.value.trim()}` : "focus time ♡";
 
@@ -395,6 +509,7 @@ function initPomodoro() {
         clearInterval(timerId);
         timerId = null;
         running = false;
+        document.body.classList.remove("focus-mode");
         startBtn.textContent = "Start";
         status.textContent = "done! lovely work ♡";
         try { new AudioContext(); } catch {}
@@ -404,6 +519,7 @@ function initPomodoro() {
   }
 
   function cancel() {
+    document.body.classList.remove("focus-mode");
     clearInterval(timerId);
     timerId = null;
     running = false;
@@ -459,17 +575,20 @@ function initCalendar() {
   document.getElementById("prevMonth").addEventListener("click", () => {
     current.setMonth(current.getMonth() - 1);
     renderCalendar();
+    animateChange(grid, -1);
   });
 
   document.getElementById("nextMonth").addEventListener("click", () => {
     current.setMonth(current.getMonth() + 1);
     renderCalendar();
+    animateChange(grid, +1);
   });
 
   document.getElementById("todayBtn").addEventListener("click", () => {
     current = new Date();
     current.setDate(1);
     renderCalendar();
+    animateChange(grid);
   });
 
   function localDateKey(year, month, day) {
@@ -508,7 +627,7 @@ function initCalendar() {
 
       const key = localDateKey(cellDate.getFullYear(), cellDate.getMonth(), cellDate.getDate());
       const dayTasks = tasks.filter(t => t.date === key);
-      const todayKey = new Date().toISOString().slice(0, 10);
+      const todayKey = dateKey(new Date());
 
       if (key === todayKey) cell.classList.add("today");
 
@@ -571,7 +690,7 @@ function initCalendar() {
         item.innerHTML = `
           <strong>${escapeHtml(task.title)}</strong>
           <small>${escapeHtml(formatTime(task.time))}</small><br>
-          <a class="edit-link" href="todo.html?edit=${encodeURIComponent(task.id)}">edit in to-do ✎</a>
+          <a class="edit-link" href="planner.html?edit=${encodeURIComponent(task.id)}">Edit task</a>
         `;
         taskBox.appendChild(item);
       });
@@ -613,6 +732,7 @@ function initThemePage() {
       localStorage.setItem(STORAGE.theme, key);
       applyTheme();
       updateSelection();
+      animateChange(document.querySelector(".theme-preview"));
     });
 
     options.appendChild(button);
@@ -638,8 +758,194 @@ function initThemePage() {
 
 document.addEventListener("DOMContentLoaded", () => {
   applyTheme();
+  if (document.body.dataset.page === "home") initHome();
   initTodo();
   initPomodoro();
   initCalendar();
   initThemePage();
 });
+
+function dateKey(day) {
+  return [day.getFullYear(), String(day.getMonth()+1).padStart(2,"0"), String(day.getDate()).padStart(2,"0")].join("-");
+}
+function localDay(key) {
+  return new Date(key + "T12:00:00");
+}
+function shift(key, days) {
+  const day = localDay(key);
+  day.setDate(day.getDate() + days);
+  return dateKey(day);
+}
+function monday(key) {
+  return shift(key, -(localDay(key).getDay()+6)%7);
+}
+
+const icons = {
+  home: "M3 10l9-7 9 7v11h-7v-7h-4v7H3Z",
+  todo: "M4 4h16v16H4z M8 12l3 3 6-7",
+  calendar: "M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4",
+  pomodoro: "M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M12 14V9 M10 2h4 M12 2v4 M18 8l2-2",
+  theme: "M12 3a9 9 0 1 0 0 18c4 0-1-6 4-6 8 0 6-12-4-12 M7 12h1 M10 8h1 M15 8h1 M17 11h1",
+  search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6"
+};
+document.querySelectorAll("[data-nav],[data-icon]").forEach(el => {
+  el.insertAdjacentHTML("afterbegin", '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="' + icons[el.dataset.nav || el.dataset.icon] + '"/></svg>');
+});
+
+function initNavigation() {
+  const toggle = document.getElementById("railToggle");
+  const paper = document.querySelector(".paper");
+  function setCollapsed(collapsed) {
+    paper.classList.toggle("compact", collapsed);
+    toggle.setAttribute("aria-expanded", String(!collapsed));
+    toggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+  }
+  document.querySelectorAll(".nav a").forEach(link => {
+    link.title = link.textContent.trim();
+    if (link.dataset.nav === document.body.dataset.page) link.setAttribute("aria-current", "page");
+  });
+  setCollapsed(localStorage.getItem("studyNookRail") === "compact");
+  toggle.onclick = () => {
+    const collapsed = !paper.classList.contains("compact");
+    setCollapsed(collapsed);
+    localStorage.setItem("studyNookRail", collapsed ? "compact" : "full");
+  };
+}
+initNavigation();
+
+function initHome() {
+  const params = new URLSearchParams(location.search);
+  if (["date", "edit", "new"].some(key => params.has(key))) {
+    location.replace("planner.html" + location.search);
+    return;
+  }
+  const byId = id => document.getElementById(id);
+  const today = dateKey(new Date());
+  let selected = today;
+  byId("homeDate").textContent = formatDate(today);
+
+  function changeMonth(delta) {
+    const month = localDay(selected);
+    month.setDate(1);
+    month.setMonth(month.getMonth() + delta);
+    selected = dateKey(month);
+    renderHome();
+    animateChange(byId("miniDays"), delta);
+  }
+
+  byId("earlier").onclick = () => changeMonth(-1);
+  byId("later").onclick = () => changeMonth(1);
+  byId("resetDay").onclick = () => selectDay(today);
+  function selectDay(day) {
+    selected = day;
+    renderHome();
+    byId("miniDays").querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    animateChange(byId("timeline"));
+  }
+
+  function taskLink(task) {
+    const link = document.createElement("a");
+    link.href = "planner.html?edit=" + encodeURIComponent(task.id);
+    link.textContent = task.title;
+    link.title = "Edit " + task.title;
+    if (task.completed) link.className = "done-text";
+    return link;
+  }
+
+  function renderHome() {
+    const tasks = loadTasks().sort((a,b) =>
+      (a.date + (a.time || "99")).localeCompare(b.date + (b.time || "99")));
+    const daily = tasks.filter(t => t.date === today);
+    const done = daily.filter(t => t.completed).length;
+    const percent = daily.length ? Math.round(100 * done / daily.length) : 0;
+    byId("percent").textContent = percent + "%";
+    byId("ring").style.setProperty("--amount", percent + "%");
+    byId("dailyCount").textContent = done + " of " + daily.length + " tasks completed";
+
+    const timeline = byId("timeline");
+    const agenda = tasks.filter(t => t.date === selected);
+    byId("agendaTitle").textContent = selected === today ? "Today’s tasks" : formatShortDate(selected);
+    byId("addDay").href = "planner.html?date=" + selected;
+    timeline.replaceChildren();
+    if (!agenda.length) timeline.textContent = "No tasks scheduled for this day.";
+    for (const task of agenda) {
+      const row = document.createElement("div");
+      const check = document.createElement("button");
+      check.className = task.completed ? "check done" : "check";
+      check.textContent = task.completed ? "✓" : "";
+      check.setAttribute("aria-label", "Toggle completion for " + task.title);
+      check.setAttribute("aria-pressed", String(task.completed));
+      check.onclick = () => {
+        const current = loadTasks();
+        const item = current.find(t => t.id === task.id);
+        if (item) {
+          item.completed = !item.completed;
+          saveTasks(current);
+        }
+        renderHome();
+        const next = timeline.children[agenda.indexOf(task)]?.firstChild;
+        next?.focus({ preventScroll: true });
+        animateChange(next);
+      };
+      const time = document.createElement("small");
+      time.textContent = formatTime(task.time);
+      row.append(check, taskLink(task), time);
+      timeline.append(row);
+    }
+
+    const upcoming = byId("upcoming");
+    upcoming.replaceChildren();
+    const plans = tasks.filter(t => !t.completed && t.date > today).slice(0,5);
+    if (!plans.length) upcoming.textContent = "Choose a future date on the calendar to plan your next session.";
+    for (const task of plans) {
+      const card = document.createElement("article");
+      const day = document.createElement("button");
+      day.textContent = formatShortDate(task.date);
+      day.onclick = () => {
+        selectDay(task.date);
+        byId("agendaTitle").scrollIntoView({ block: "nearest" });
+      };
+      const time = document.createElement("small");
+      time.textContent = formatTime(task.time);
+      card.append(day, taskLink(task), time);
+      upcoming.append(card);
+    }
+
+    const month = localDay(selected);
+    month.setDate(1);
+    byId("homeMonth").textContent = month.toLocaleDateString(undefined, {month:"long", year:"numeric"});
+    const days = byId("miniDays");
+    days.replaceChildren();
+    for (const label of ["Su","Mo","Tu","We","Th","Fr","Sa"]) {
+      const span = document.createElement("span");
+      span.textContent = label;
+      days.append(span);
+    }
+    const scheduled = new Set(tasks.map(t => t.date));
+    const number = month.getMonth();
+    while (month.getMonth() === number) {
+      const key = dateKey(month);
+      const button = document.createElement("button");
+      button.textContent = month.getDate();
+      if (month.getDate() === 1) button.style.gridColumnStart = month.getDay() + 1;
+      if (key === today) button.setAttribute("aria-current", "date");
+      if (scheduled.has(key)) button.className = "scheduled";
+      button.setAttribute("aria-label", formatDate(key) + (scheduled.has(key) ? ", tasks scheduled" : ""));
+      button.setAttribute("aria-pressed", String(selected === key));
+      button.onclick = () => {
+        selectDay(key);
+        if (matchMedia("(max-width: 740px)").matches) {
+          byId("agendaTitle").scrollIntoView({ block: "nearest" });
+        }
+      };
+      days.append(button);
+      month.setDate(month.getDate() + 1);
+    }
+  }
+  renderHome();
+  window.addEventListener("pageshow", event => { if (event.persisted) { applyTheme(); renderHome(); } });
+  window.addEventListener("storage", event => {
+    if (event.key === STORAGE.theme) applyTheme();
+    if (event.key === STORAGE.tasks) renderHome();
+  });
+}
